@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="schoolApp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School Courses</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tokenStore.js"></script>
+  <script src="js/authService.js"></script>
+  <script src="js/courseService.js"></script>
+  <script src="js/authInterceptor.js"></script>
+  <script src="js/controllers/authController.js"></script>
+  <script src="js/controllers/courseController.js"></script>
+</head>
+<body ng-controller="AuthController as auth">
+  <header>
+    <h1>School Courses</h1>
+    <div ng-if="auth.isLoggedIn()">
+      {{ auth.name() }} ({{ auth.role() }})
+      <button ng-click="auth.logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOGIN / REGISTER -->
+    <section ng-if="!auth.isLoggedIn()" class="card">
+      <div class="tabs">
+        <button ng-class="{active: auth.mode==='login'}" ng-click="auth.mode='login'">Login</button>
+        <button ng-class="{active: auth.mode==='register'}" ng-click="auth.mode='register'">Register</button>
+      </div>
+      <p class="ok" ng-if="auth.message">{{ auth.message }}</p>
+      <p class="err" ng-if="auth.error">{{ auth.error }}</p>
+
+      <form ng-if="auth.mode==='login'" ng-submit="auth.login()">
+        <input type="email" placeholder="Email" ng-model="auth.credentials.email" required>
+        <input type="password" placeholder="Password" ng-model="auth.credentials.password" required>
+        <button type="submit">Login</button>
+      </form>
+
+      <form ng-if="auth.mode==='register'" ng-submit="auth.register()">
+        <input placeholder="Name" ng-model="auth.registration.name" required>
+        <label>Date of birth <input type="date" ng-model="auth.registration.dateOfBirth" required></label>
+        <select ng-model="auth.registration.designation" required>
+          <option value="Student">Student</option>
+          <option value="Teacher">Teacher</option>
+        </select>
+        <input type="email" placeholder="Email" ng-model="auth.registration.email" required>
+        <input type="password" placeholder="Password (min 6)" ng-model="auth.registration.password" minlength="6" required>
+        <button type="submit">Register</button>
+      </form>
+    </section>
+
+    <!-- COURSES (role-based UI) -->
+    <section ng-if="auth.isLoggedIn()" ng-controller="CourseController as vm" class="card">
+      <h2>Courses <small ng-if="!vm.isTeacher()">(read-only)</small></h2>
+      <p class="err" ng-if="vm.error">{{ vm.error }}</p>
+
+      <input placeholder="Search by title" ng-model="vm.search" ng-change="vm.load()">
+
+      <table>
+        <thead><tr><th>Id</th><th>Title</th><th>Description</th><th>Credits</th>
+          <th ng-if="vm.isTeacher()">Actions</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="c in vm.courses">
+            <td>{{ c.id }}</td><td>{{ c.title }}</td><td>{{ c.description }}</td><td>{{ c.credits }}</td>
+            <td ng-if="vm.isTeacher()">
+              <button class="edit-btn" ng-click="vm.edit(c)">Edit</button>
+              <button class="delete-btn" ng-click="vm.remove(c)">Delete</button>
+            </td>
+          </tr>
+          <tr ng-if="!vm.courses.length"><td colspan="5">No courses found.</td></tr>
+        </tbody>
+      </table>
+
+      <form ng-if="vm.isTeacher()" class="course-form" ng-submit="vm.save()">
+        <h3>{{ vm.form.id ? 'Edit course' : 'Add course' }}</h3>
+        <input placeholder="Title" ng-model="vm.form.title" required>
+        <input placeholder="Description" ng-model="vm.form.description">
+        <input type="number" min="1" placeholder="Credits" ng-model="vm.form.credits" required>
+        <button type="submit">Save</button>
+        <button type="button" ng-click="vm.reset()">Clear</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

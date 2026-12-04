@@ -1,0 +1,15 @@
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f9;color:#222}
+header{display:flex;justify-content:space-between;align-items:center;background:#2b4a7a;color:#fff;padding:.6rem 1.2rem}
+header h1{font-size:1.2rem;margin:0}
+main{max-width:800px;margin:1.5rem auto;padding:0 1rem}
+.card{background:#fff;border-radius:8px;padding:1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+form{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem}
+input,select,button{padding:.5rem;font-size:1rem}
+button{cursor:pointer}
+.tabs button{border:0;background:#e5e9f0;margin-right:.3rem}
+.tabs button.active{background:#2b4a7a;color:#fff}
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{border-bottom:1px solid #ddd;padding:.4rem;text-align:left}
+.err{color:#b00020}.ok{color:#1b7f3b}
+.course-form{flex-direction:row;flex-wrap:wrap;align-items:center}
+.course-form h3{width:100%;margin:0}
